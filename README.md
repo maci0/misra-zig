@@ -1,4 +1,9 @@
-# MISRA Zig
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/logo-dark.svg">
+    <img src="docs/logo-light.svg" alt="MISRA Zig" width="380">
+  </picture>
+</h1>
 
 A coding standard for Zig 0.17, inspired by MISRA C, for people who write Zig
 that has to stay defined in ReleaseFast. Each rule has a do and a don't, with
