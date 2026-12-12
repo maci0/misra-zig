@@ -215,3 +215,10 @@ Append only. A reversal is a new entry.
 - Decided by: the user requested the 0.17.1 baseline and local-only scope.
 - Verified: Zig 0.17.1, formatting, both Zig suites in Debug and ReleaseSafe (10 example tests and 27 linter tests per mode), lint reachability, generated tables, HTML and CSS validation, and the static build with `rules.json` reporting 0.17.1. The Bun suite (39 tests) and handbook compile sweep (138 samples) passed from RAM-backed copies after shared-disk stalls hit the existing compile timeout.
 - Target checks: ReleaseSafe CLI binaries linked for `x86_64-linux-musl`, `aarch64-linux-gnu`, `x86_64-macos`, `aarch64-macos`, `x86_64-windows-gnu`, `aarch64-windows-gnu`, and `wasm32-wasi`. The examples linked for both Linux and both macOS targets and ran on Linux musl and AArch64 Linux under QEMU. The CLI check catalog matched the native output on both Linux targets and under Wasmtime. macOS and Windows verification was link-only.
+
+## 2026-12-12: release v0.5.0
+
+- What: the next minor after v0.4.0 includes the Zig 0.17.1 migration and the project logos and icon assets added since that tag.
+- Verified: repeated the native Zig gates, all 39 Bun tests, all 138 handbook compile samples, generated table comparison, and HTML and CSS validation. The static build passed the Wrangler deployment dry run.
+- Published: Worker version `2b727f4f-0e65-49fd-b6d1-8774aa0be45a` serves the release on misra-zig.dev and misra-zig.com. All 14 files matched the local build byte for byte on both domains. HTTP redirects kept the path and query, and the checker endpoint and an unknown path returned 404.
+- Decided by: the user requested the next minor release through the project's GitHub and Worker workflow.
