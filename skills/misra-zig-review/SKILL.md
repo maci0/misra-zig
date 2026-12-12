@@ -8,7 +8,7 @@ description: Review Zig 0.17 code against the MISRA Zig coding standard. Use whe
 Set `MZ` to the absolute path of the MISRA Zig repo, which contains this skill
 at `skills/misra-zig-review/`. Run commands from the project you are reviewing.
 The standard is `$MZ/AGENTS.md`; every rule's do and don't is in
-`$MZ/docs/misra-zig-handbook.md`. Needs Zig 0.17.0 and Bun.
+`$MZ/docs/misra-zig-handbook.md`. Needs Zig 0.17.1 and Bun.
 
 A clean result is not compliance. The report says what each step proved and
 what it could not see.

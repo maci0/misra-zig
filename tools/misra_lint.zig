@@ -1258,7 +1258,7 @@ fn declaredOverBytes(l: *const Linter, f: Fn, name: []const u8) bool {
     return false;
 }
 
-/// True when the field chain at `start` spells `dotted` (`std.mem.indexOfScalar`).
+/// True when the field chain at `start` spells `dotted` (`std.mem.findScalar`).
 fn matchesDotted(l: *const Linter, start: Node.Index, dotted: []const u8) bool {
     var node = start;
     var rest = dotted;
@@ -1439,7 +1439,14 @@ fn uncheckedDivisor(l: *const Linter, start: Node.Index, at: TokenIndex) ?[]cons
 }
 
 fn isDivision(name: []const u8) bool {
-    const names = [_][]const u8{ "@divTrunc", "@divFloor", "@divExact", "@rem", "@mod" };
+    const names = [_][]const u8{
+        "@divTrunc",
+        "@divFloor",
+        "@divCeil",
+        "@divExact",
+        "@rem",
+        "@mod",
+    };
     for (names) |item| {
         if (std.mem.eql(u8, name, item)) return true;
     }
@@ -2679,14 +2686,21 @@ test "outside values that reach an assumption" {
         \\fn rest(total: u32, count: u32) u32 {
         \\    return @rem(total, count);
         \\}
+        \\fn ceiling(total: u32, count: u32) u32 {
+        \\    return @divCeil(total, count);
+        \\}
         \\fn checked(total: u32, count: u32) error{DivisionByZero}!u32 {
         \\    if (count == 0) return error.DivisionByZero;
         \\    return total / count;
         \\}
+        \\fn checkedCeiling(total: u32, count: u32) error{DivisionByZero}!u32 {
+        \\    if (count == 0) return error.DivisionByZero;
+        \\    return @divCeil(total, count);
+        \\}
         \\fn half(total: u32) u32 {
         \\    return total / 2;
         \\}
-    , &.{ .unchecked_divisor, .unchecked_divisor });
+    , &.{ .unchecked_divisor, .unchecked_divisor, .unchecked_divisor });
     try expectChecks(
         \\fn narrowUnchecked(wide: u32) u16 {
         \\    return @intCast(wide);

@@ -20,7 +20,7 @@ what a syntax tree can decide.
 
 ## Run it
 
-The local server requires Linux, Zig 0.17.0, Bun, and `prlimit` (from
+The local server requires Linux, Zig 0.17.1, Bun, and `prlimit` (from
 util-linux) on `PATH`. It uses `prlimit` to cap compiler memory and refuses
 to start without it. Run every command from the root of a clone:
 
@@ -30,8 +30,8 @@ cd misra-zig
 bun scripts/server.ts
 ```
 
-Set `ZIG` to the compiler path if Zig 0.17.0 is not your default:
-`ZIG=/path/to/zig-0.17.0/zig bun scripts/server.ts`.
+Set `ZIG` to the compiler path if Zig 0.17.1 is not your default:
+`ZIG=/path/to/zig-0.17.1/zig bun scripts/server.ts`.
 
 Open `http://127.0.0.1:4173`. The handbook is set as a component datasheet: the
 pin map on the front sheet has one pin per rule, and each rule sheet has its
@@ -45,7 +45,7 @@ local server.
 
 ## Check your own code
 
-The CLI linter needs Zig 0.17.0; it does not need Bun or `prlimit`.
+The CLI linter needs Zig 0.17.1; it does not need Bun or `prlimit`.
 
 ```bash
 zig run -ODebug tools/misra_lint.zig -- path/to/file.zig

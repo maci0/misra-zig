@@ -41,7 +41,7 @@ are gone? A panic in Debug is not a pass.
 | Atomic load, store, or read-modify-write | `.seq_cst` | `.acquire`, `.release`, `.monotonic` | Rule 21.25 |
 | Hold two mutexes | one documented order, the same in every function | `a` then `b` here, `b` then `a` elsewhere; locking a mutex you hold | Dir 5.2 |
 | Reinterpret bits | `@bitCast` | `@ptrCast` between value pointers | Rule 11.3 |
-| Call C | the header translated in `build.zig` | a handwritten `extern fn` | Rule 8.4 |
+| Call C | `std.c` or a header translated with the official `translate-c` package | a handwritten `extern fn` | Rule 8.4 |
 | Build options | `b.standardOptimizeOption(.{})`, `sanitize_c` left on | `.optimize = .ReleaseFast` | Dir 4.1 |
 | A new source file | import it from the test root | a file nothing imports | Rule 2.1 |
 | Widen a sum | `std.math.add(u32, a16, b16)` | `@as(u32, a16 + b16)` | Rules 10.6 to 10.8 |

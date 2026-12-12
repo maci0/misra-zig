@@ -39,8 +39,8 @@ fn perItem(total: u32, count: u32) error{DivisionByZero}!u32 {
 }
 
 fn blocksFor(bytes: u64) u64 {
-    const whole = bytes / block_size;
-    return whole + @intFromBool(bytes % block_size != 0);
+    const blocks = @divCeil(bytes, block_size);
+    return blocks;
 }
 
 fn sumWide(a: u16, b: u16) error{Overflow}!u32 {
@@ -440,6 +440,7 @@ test "arithmetic and types" {
     try std.testing.expectEqual(@as(u64, 0), blocksFor(0));
     try std.testing.expectEqual(@as(u64, 2), blocksFor(1024));
     try std.testing.expectEqual(@as(u64, 3), blocksFor(1025));
+    try std.testing.expectEqual(@as(u64, 1 << 55), blocksFor(std.math.maxInt(u64)));
     try std.testing.expectEqual(@as(u32, 65_535 + 2), try sumWide(65_535, 2));
     try std.testing.expectEqual(@as(u32, 12), try scale(2, 2, 3));
     try std.testing.expectEqual(@as(u8, '7'), try decimalDigit(7));

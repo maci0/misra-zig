@@ -1,6 +1,6 @@
 # Zig 0.17 coding standard
 
-Rules inspired by MISRA C, applied to Zig 0.17.0. Seven groups. The rules are the ones named below, not the whole of MISRA C, and the ids are MISRA C:2025 numbers. `docs/misra-c-2025.md` gives every C:2025 guideline a status and the reason. Worked do and don't samples are in `docs/misra-zig-handbook.md`. Names and whitespace follow the Zig 0.17 language reference style guide: `zig fmt` is the formatter and it has no config file.
+Rules inspired by MISRA C, applied to Zig 0.17.1. Seven groups. The rules are the ones named below, not the whole of MISRA C, and the ids are MISRA C:2025 numbers. `docs/misra-c-2025.md` gives every C:2025 guideline a status and the reason. Worked do and don't samples are in `docs/misra-zig-handbook.md`. Names and whitespace follow the Zig 0.17 language reference style guide: `zig fmt` is the formatter and it has no config file.
 
 A safety check in Debug or ReleaseSafe is not compliance. ReleaseFast and ReleaseSmall delete those checks, and the same operation becomes illegal behavior. Guard the input, or call a function that returns an error. Do not use `@setRuntimeSafety(false)` to quiet a check.
 
@@ -75,6 +75,8 @@ fn narrow(wide: u32) error{Overflow}!u16 {
 A float computed from outside data passes `std.math.isFinite` before it is stored, compared, or converted. With a NaN operand, `==`, `<`, `<=`, `>`, and `>=` are false (`!=` is true), so `x > limit` lets NaN through. A range check that NaN fails, `if (!(x >= lo and x < hi)) return error.OutOfRange;` with finite bounds, also rejects both infinities and counts as that check. `@setFloatMode(.optimized)` is not used: it lets the compiler assume no operand or result is NaN or infinite.
 
 Signed division is `std.math.divTrunc`, `std.math.divFloor`, `std.math.divCeil`, or `std.math.divExact`. Each returns `error.DivisionByZero` or `error.Overflow`, and `std.math.divExact` also returns `error.UnexpectedRemainder`. The overflow case is the minimum signed value divided by `-1`. `@divExact`, `@shlExact`, and `@shrExact` assume instead of checking; `std.math.divExact` and `std.math.shlExact` return the error. `/` does not compile for two runtime signed integers. Unsigned `/` still faults on zero in safe modes and is illegal behavior in ReleaseFast.
+
+Use `@divCeil` for unsigned division rounded up when the divisor is proven nonzero. Use `std.math.divCeil` when the caller needs to handle a zero divisor as an error.
 
 ```zig
 fn signedQuotient(a: i32, b: i32) error{ DivisionByZero, Overflow }!i32 {
@@ -159,7 +161,7 @@ Failure and not-found are an error or `?T`, and the caller handles them. An in-b
 
 A declaration the 0.17 std marks deprecated is not used. `tools/std_lists.zig`, generated from the installed std by `bun scripts/gen_std_lists.ts`, lists the top-level `pub` declarations of each std file whose doc comment marks them deprecated; `docs/misra-lint.md` gives the limits.
 
-A declaration without `pub` is file scope, the Zig form of C's `static`. `pub` makes it visible to other Zig files and creates no linker symbol. `export fn` is the C ABI: the parameter types and the `extern struct` layouts match the header, and the return type is the header's type, not `usize` standing in for `uint32_t`. A C function comes from the header translated in `build.zig` (`addTranslateC`); a handwritten `extern fn` is for an ABI no header exposes, with a comment that names it.
+A declaration without `pub` is file scope, the Zig form of C's `static`. `pub` makes it visible to other Zig files and creates no linker symbol. `export fn` is the C ABI: the parameter types and the `extern struct` layouts match the header, and the return type is the header's type, not `usize` standing in for `uint32_t`. Use an existing binding from `std.c` when available. For other C headers, use the official [translate-c package](https://codeberg.org/ziglang/translate-c) in `build.zig` and import its generated module. A handwritten `extern fn` is for an ABI no header exposes, with a comment that names it.
 
 Every parameter has a name and a type. `anytype` is for a generic whose body rejects a bad type at compile time. It is not on an `export` function.
 
@@ -259,7 +261,7 @@ vnu --format text site/index.html
 vnu --css --format text site/site.css
 ```
 
-Run these with Zig 0.17 as `zig` on `PATH`; they pass with 0.17.0 and 0.17.1. `bun test scripts/` fails when the installed std no longer matches `tools/std_lists.zig`. The Bun scripts run `ZIG` when it is set, else `zig` on `PATH`. There is no `build.zig`. `zig test` needs the file. `-lc` is required because the file calls libc. `std.testing.allocator` fails the test on a leak, a double free, or a free of memory it did not hand out. `std.testing.checkAllAllocationFailures` covers a function that allocates more than once. ReleaseFast is not the compliance build.
+Run these with Zig 0.17.1 as `zig` on `PATH`. `bun test scripts/` fails when the installed std no longer matches `tools/std_lists.zig`. The Bun scripts run `ZIG` when it is set, else `zig` on `PATH`. There is no `build.zig`. `zig test` needs the file. `-lc` is required because the file calls libc. `std.testing.allocator` fails the test on a leak, a double free, or a free of memory it did not hand out. `std.testing.checkAllAllocationFailures` covers a function that allocates more than once. ReleaseFast is not the compliance build.
 
 `bun test scripts/` builds misra-lint into `.scratch/bin/` and checks it against the handbook: every do sample lints clean, and every don't sample marked compiles is flagged under its own rule or listed in `UNDECIDED` in `scripts/lint.test.ts` with what a syntax tree cannot see. `check_samples.ts` compiles every sample and compares the result with its mark.
 

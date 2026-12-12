@@ -1,7 +1,7 @@
 # misra-lint
 
 `tools/misra_lint.zig` reports the MISRA Zig don't patterns that a syntax tree
-decides. It parses each file with `std.zig.Ast` from the Zig 0.17 standard
+decides. It parses each file with `std.zig.Ast` from the Zig 0.17.1 standard
 library. It has no types and no data flow, and each check sees one file (only
 `--root` relates files), so a clean run is not compliance: the rules it cannot
 decide still need a reader.
@@ -131,7 +131,8 @@ flagged under its rule nor listed there:
   `l.arena.alloc`) needs no release of its own. An arena under another name
   (`alloc`) is not recognized, so `try_before_release` can fire on it.
 - "Checked" means a comparison next to the parameter's name earlier in the
-  function. `unchecked_divisor` needs a comparison with the literal `0`;
+  function. `unchecked_divisor` looks for a comparison with the literal `0`
+  for `/`, `%`, and division and remainder builtins including `@divCeil`.
   `unchecked_intcast`, `unchecked_enum`, and `float_to_int` accept any
   comparison, so `if (n > 100)` before `@intCast(n)` counts as a check even when
   it is not the right one. A guard through a helper (`if (!inRange(n))`) still

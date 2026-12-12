@@ -6,7 +6,7 @@ reporting only.
 
 ## Supported versions
 
-Local tooling targets Zig 0.17.0 and Bun. Releases are Git tags; v0.2.0 and
+Local tooling targets Zig 0.17.1 and Bun. Releases are Git tags; v0.2.0 and
 later are also [GitHub releases](https://github.com/maci0/misra-zig/releases).
 Fixes land on `main`; no backport policy is documented. The published
 handbook is static and is deployed by hand from `main`.

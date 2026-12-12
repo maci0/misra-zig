@@ -34,7 +34,7 @@ test("keeps the source project unnamed", () => {
 });
 
 test("rules.json marks every don't from the handbook leads", () => {
-    expect(rules.zig).toBe("0.17.0");
+    expect(rules.zig).toBe("0.17.1");
     expect(rules.source).toBe("docs/misra-zig-handbook.md");
     expect(rules.rules).toHaveLength(59);
     const leads = markdown.match(/^\*\*(?:Rejected|Compiles)\b/gm) ?? [];

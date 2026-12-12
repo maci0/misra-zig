@@ -1,6 +1,6 @@
 # MISRA Zig handbook
 
-Zig 0.17.0 samples for rules inspired by MISRA C. The rules are the ones named in `AGENTS.md`, not the whole of MISRA C. The wording here is the Zig obligation, not the text of the C standard.
+Zig 0.17.1 samples for rules inspired by MISRA C. The rules are the ones named in `AGENTS.md`, not the whole of MISRA C. The wording here is the Zig obligation, not the text of the C standard.
 
 The do blocks are tested in `docs/examples/compliant.zig`, as functions or, for a `main`, as a test body. That file passes:
 
@@ -11,7 +11,7 @@ zig test -lc -OReleaseSafe docs/examples/compliant.zig
 
 `-lc` links libc. The example file needs it for `std.c`, and a don't that calls `std.heap.c_allocator` needs it, or the compiler rejects that call. A program that never touches libc does not need it.
 
-A don't sample is marked **rejected** when Zig 0.17.0 refuses to compile it, and **compiles** when the compiler accepts it and the code is still wrong. Debug and ReleaseSafe insert safety checks. ReleaseFast and ReleaseSmall delete them, and the same operation becomes illegal behavior. A panic in Debug is not a pass.
+A don't sample is marked **rejected** when Zig 0.17.1 refuses to compile it, and **compiles** when the compiler accepts it and the code is still wrong. Debug and ReleaseSafe insert safety checks. ReleaseFast and ReleaseSmall delete them, and the same operation becomes illegal behavior. A panic in Debug is not a pass.
 
 `+%`, `-%`, and `*%` wrap. `+|` and `-|` saturate. Plain `+`, `-`, and `*` panic on overflow in a safe build and are illegal behavior in ReleaseFast and ReleaseSmall.
 
@@ -133,7 +133,7 @@ fn pushShort(gpa: std.mem.Allocator, list: *std.ArrayList(u32), a: u32, b: u32) 
 }
 ```
 
-**Compiles.** In Zig 0.17.0 `std.posix.setsockopt` maps `EINVAL` to `unreachable`, so an option the kernel refuses is illegal behavior in ReleaseFast.
+**Compiles.** In Zig 0.17.1 `std.posix.setsockopt` maps `EINVAL` to `unreachable`, so an option the kernel refuses is illegal behavior in ReleaseFast.
 
 ```zig
 fn setReuseAssumed(fd: std.posix.socket_t) !void {
@@ -532,12 +532,12 @@ The type is written on a container-level declaration that holds a value (not a t
 pub const block_size: u32 = 512;
 
 fn blocksFor(bytes: u64) u64 {
-    const whole = bytes / block_size;
-    return whole + @intFromBool(bytes % block_size != 0);
+    const blocks = @divCeil(bytes, block_size);
+    return blocks;
 }
 ```
 
-`whole` is inferred, and its type is the `u64` of `bytes`, named on the line above.
+`blocks` takes the `u64` type of `bytes`. The constant divisor is nonzero, and the rounded result fits even when `bytes` is `maxInt(u64)`.
 
 #### Don't
 
@@ -582,7 +582,7 @@ fn readAt(a: anytype, b: anytype) void {
 
 ### Rule 8.4
 
-An `export` function has one signature, and it is the signature in the header. Zig callers use the same declaration, marked `pub` when another file calls it. There is no second handwritten prototype. A C function comes from the header translated in `build.zig` (`addTranslateC`); a handwritten `extern fn` is for an ABI no header exposes, with a comment that names it.
+An `export` function has one signature, and it is the signature in the header. Zig callers use the same declaration, marked `pub` when another file calls it. There is no second handwritten prototype. Use an existing binding from `std.c` when available. For other C headers, use the official [translate-c package](https://codeberg.org/ziglang/translate-c) in `build.zig` and import its generated module. A handwritten `extern fn` is for an ABI no header exposes, with a comment that names it.
 
 #### Do
 
@@ -1892,7 +1892,7 @@ fn late(rc: c_int) c_int {
 
 ## What the compiler already rejects
 
-The bare form of each of these does not compile on Zig 0.17.0. Some still have a rule above, because a cast or a `@ptrCast` can put the bug back.
+The bare form of each of these does not compile on Zig 0.17.1. Some still have a rule above, because a cast or a `@ptrCast` can put the bug back.
 
 - Assigning a `u32` to a `u16`, or adding `i32` to `u32`. A `u8` does coerce to an `i16`, because every value fits. A `u16` does not.
 - `if (n)` when `n` is an integer.

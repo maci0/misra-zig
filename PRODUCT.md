@@ -9,7 +9,7 @@ web
 ## Stack
 
 Static HTML, CSS, and JavaScript, with no framework. Bun serves the local
-site and invokes Zig 0.17.0 and misra-lint. The linter uses `std.zig.Ast`;
+site and invokes Zig 0.17.1 and misra-lint. The linter uses `std.zig.Ast`;
 the published handbook is a static build served by a Cloudflare Worker.
 
 ## Users

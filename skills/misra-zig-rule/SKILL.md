@@ -28,7 +28,7 @@ The site, `/rules.json`, the pin map, and the review checklist
 
 ## Before writing a claim
 
-Every sentence about Zig behavior is checked against Zig 0.17.0 first. Put a
+Every sentence about Zig behavior is checked against Zig 0.17.1 first. Put a
 one-file probe in `.scratch/`, then compile it (`zig test --test-no-exec`) or
 run it (`zig run -ODebug`) and read the result. "Panics in a safe build" is
 written only after a run shows the panic.
